@@ -789,4 +789,11 @@ jobs:
           printf 'TAGNAME=%s\n' "$TAGNAME" >> "$GITHUB_OUTPUT"
 
       - run: |
-          gh release create ${{ steps.tagname.outputs.TAGNAME }} * --title ${{ steps.tagname.outputs.TAGNAME }} --notes 'build-from: https://github.com/universal-ctags/ctags/tree/${{ needs.check.outputs.git-sha }}'
+          gh release create ${{ steps.tagname.outputs.TAGNAME }} --title ${{ steps.tagname.outputs.TAGNAME }} --notes 'build-from: https://github.com/universal-ctags/ctags/tree/${{ needs.check.outputs.git-sha }}'
+
+      - run: |
+          for f in *
+          do
+            sleep 1s
+            gh release upload ${{ steps.tagname.outputs.TAGNAME }} "$f"
+          done
