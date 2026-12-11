@@ -99,10 +99,6 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://github.com/leleliu008/uppm-package-repository-dragonflybsd-6.4-x86_64/releases/download/2023.12.04/curl-8.3.0-dragonflybsd-6.4-x86_64.tar.xz
-      - run: tar xvf curl-8.3.0-dragonflybsd-6.4-x86_64.tar.xz --strip-components=1
-      - run: rm -rf include/ lib/ share/
-
       - uses: vmactions/dragonflybsd-vm@v1
         with:
           release: "${{ matrix.version }}.0"
@@ -118,9 +114,6 @@ jobs:
             set -e
 
             export PATH="$PWD/bin:$PATH"
-
-            # I have no idea why curl can not be installed via pkg
-            #run pkg install -y curl libnghttp2 gcc
 
             run curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
             run chmod a+x ppkg
@@ -212,8 +205,6 @@ jobs:
               eval "$@"
             }
 
-            run sudo pkg install -y curl
-
             run curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
             run chmod a+x ppkg
 
@@ -265,8 +256,6 @@ jobs:
               printf "\033[0;35m==>\033[0m \033[0;32m%b\n\033[0m" "$*"
               eval "$@"
             }
-
-            run sudo pkg_add curl
 
             run curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
             run chmod a+x ppkg
