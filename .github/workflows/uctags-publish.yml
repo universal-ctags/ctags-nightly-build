@@ -95,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['6.4']
+        dragonflybsd-version: ['6.4']
         profile: [debug, release]
 
     steps:
@@ -104,7 +104,7 @@ jobs:
 
       - uses: vmactions/dragonflybsd-vm@v1
         with:
-          release: "${{ matrix.version }}.0"
+          release: "${{ matrix.dragonflybsd-version }}.0"
           usesh: true
           sync: rsync
           copyback: true
@@ -119,19 +119,19 @@ jobs:
             run ./ppkg setup
             run ./ppkg update
             run ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-            run ./ppkg install dragonflybsd-${{ matrix.version }}-x86_64/uctags --static --profile=${{ matrix.profile }}
-            run ./ppkg bundle  dragonflybsd-${{ matrix.version }}-x86_64/uctags .tar.gz
-            run ./ppkg bundle  dragonflybsd-${{ matrix.version }}-x86_64/uctags .tar.xz
+            run ./ppkg install dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64/uctags --static --profile=${{ matrix.profile }}
+            run ./ppkg bundle  dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64/uctags .tar.gz
+            run ./ppkg bundle  dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---dragonflybsd-${{ matrix.version }}-x86_64-${{ matrix.profile }}.tar.gz
-          path: uctags-*-dragonflybsd-${{ matrix.version }}-x86_64.${{ matrix.profile }}.tar.gz
+          name: uctags---dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64-${{ matrix.profile }}.tar.gz
+          path: uctags-*-dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64.${{ matrix.profile }}.tar.gz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---dragonflybsd-${{ matrix.version }}-x86_64-${{ matrix.profile }}.tar.xz
-          path: uctags-*-dragonflybsd-${{ matrix.version }}-x86_64.${{ matrix.profile }}.tar.xz
+          name: uctags---dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64-${{ matrix.profile }}.tar.xz
+          path: uctags-*-dragonflybsd-${{ matrix.dragonflybsd-version }}-x86_64.${{ matrix.profile }}.tar.xz
 
 
   midnightbsd:
@@ -144,7 +144,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['4.0']
+        midnightbsd-version: ['4.0']
         profile: [debug, release]
 
     steps:
@@ -154,7 +154,7 @@ jobs:
       - uses: cross-platform-actions/action@master
         with:
           operating_system: midnightbsd
-          version: "${{ matrix.version }}.4"
+          version: "${{ matrix.midnightbsd-version }}.4"
           shell: bash
           run: |
             set -e
@@ -167,19 +167,19 @@ jobs:
             run ./ppkg setup --syspm
             run ./ppkg update
             run ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-            run ./ppkg install midnightbsd-${{ matrix.version }}-amd64/uctags --static --profile=${{ matrix.profile }}
-            run ./ppkg bundle  midnightbsd-${{ matrix.version }}-amd64/uctags .tar.gz
-            run ./ppkg bundle  midnightbsd-${{ matrix.version }}-amd64/uctags .tar.xz
+            run ./ppkg install midnightbsd-${{ matrix.midnightbsd-version }}-amd64/uctags --static --profile=${{ matrix.profile }}
+            run ./ppkg bundle  midnightbsd-${{ matrix.midnightbsd-version }}-amd64/uctags .tar.gz
+            run ./ppkg bundle  midnightbsd-${{ matrix.midnightbsd-version }}-amd64/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---midnightbsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.gz
-          path: uctags-*-midnightbsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.gz
+          name: uctags---midnightbsd-${{ matrix.midnightbsd-version }}-amd64-${{ matrix.profile }}.tar.gz
+          path: uctags-*-midnightbsd-${{ matrix.midnightbsd-version }}-amd64.${{ matrix.profile }}.tar.gz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---midnightbsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.xz
-          path: uctags-*-midnightbsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.xz
+          name: uctags---midnightbsd-${{ matrix.midnightbsd-version }}-amd64-${{ matrix.profile }}.tar.xz
+          path: uctags-*-midnightbsd-${{ matrix.midnightbsd-version }}-amd64.${{ matrix.profile }}.tar.xz
 
 
   freebsd:
@@ -192,7 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['15.1', '14.5', '14.4', '14.3', '14.2', '14.1', '14.0']
+        freebsd-version: ['15.1', '14.5', '14.4', '14.3', '14.2', '14.1', '14.0']
         profile: [debug, release]
 
     steps:
@@ -202,7 +202,7 @@ jobs:
       - uses: cross-platform-actions/action@master
         with:
           operating_system: freebsd
-          version: ${{ matrix.version }}
+          version: ${{ matrix.freebsd-version }}
           shell: bash
           run: |
             set -e
@@ -212,7 +212,7 @@ jobs:
               "$@"
             }
 
-            case ${{ matrix.version }} in
+            case ${{ matrix.freebsd-version }} in
               13.*) SYSPM= ;;
               *)    SYSPM='--syspm'
             esac
@@ -220,19 +220,19 @@ jobs:
             run ./ppkg setup "$SYSPM"
             run ./ppkg update
             run ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-            run ./ppkg install freebsd-${{ matrix.version }}-amd64/uctags --static --profile=${{ matrix.profile }}
-            run ./ppkg bundle  freebsd-${{ matrix.version }}-amd64/uctags .tar.gz
-            run ./ppkg bundle  freebsd-${{ matrix.version }}-amd64/uctags .tar.xz
+            run ./ppkg install freebsd-${{ matrix.freebsd-version }}-amd64/uctags --static --profile=${{ matrix.profile }}
+            run ./ppkg bundle  freebsd-${{ matrix.freebsd-version }}-amd64/uctags .tar.gz
+            run ./ppkg bundle  freebsd-${{ matrix.freebsd-version }}-amd64/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---freebsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.gz
-          path: uctags-*-freebsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.gz
+          name: uctags---freebsd-${{ matrix.freebsd-version }}-amd64-${{ matrix.profile }}.tar.gz
+          path: uctags-*-freebsd-${{ matrix.freebsd-version }}-amd64.${{ matrix.profile }}.tar.gz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---freebsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.xz
-          path: uctags-*-freebsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.xz
+          name: uctags---freebsd-${{ matrix.freebsd-version }}-amd64-${{ matrix.profile }}.tar.xz
+          path: uctags-*-freebsd-${{ matrix.freebsd-version }}-amd64.${{ matrix.profile }}.tar.xz
 
 
 
@@ -246,7 +246,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['8.0', '7.9', '7.8', '7.7', '7.6', '7.5', '7.4', '7.3', '7.2']
+        openbsd-version: ['8.0', '7.9', '7.8', '7.7', '7.6', '7.5', '7.4', '7.3', '7.2']
         profile: [debug, release]
 
     steps:
@@ -256,7 +256,7 @@ jobs:
       - uses: cross-platform-actions/action@master
         with:
           operating_system: openbsd
-          version: ${{ matrix.version }}
+          version: ${{ matrix.openbsd-version }}
           shell: bash
           run: |
             set -e
@@ -269,19 +269,19 @@ jobs:
             run ./ppkg setup --syspm
             run ./ppkg update
             run ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-            run ./ppkg install openbsd-${{ matrix.version }}-amd64/uctags --profile=${{ matrix.profile }}
-            run ./ppkg bundle  openbsd-${{ matrix.version }}-amd64/uctags .tar.gz
-            run ./ppkg bundle  openbsd-${{ matrix.version }}-amd64/uctags .tar.xz
+            run ./ppkg install openbsd-${{ matrix.openbsd-version }}-amd64/uctags --profile=${{ matrix.profile }}
+            run ./ppkg bundle  openbsd-${{ matrix.openbsd-version }}-amd64/uctags .tar.gz
+            run ./ppkg bundle  openbsd-${{ matrix.openbsd-version }}-amd64/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---openbsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.gz
-          path: uctags-*-openbsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.gz
+          name: uctags---openbsd-${{ matrix.openbsd-version }}-amd64-${{ matrix.profile }}.tar.gz
+          path: uctags-*-openbsd-${{ matrix.openbsd-version }}-amd64.${{ matrix.profile }}.tar.gz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---openbsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.xz
-          path: uctags-*-openbsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.xz
+          name: uctags---openbsd-${{ matrix.openbsd-version }}-amd64-${{ matrix.profile }}.tar.xz
+          path: uctags-*-openbsd-${{ matrix.openbsd-version }}-amd64.${{ matrix.profile }}.tar.xz
 
 
 
@@ -295,7 +295,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['11.1', '11.0', '10.2', '10.1', '10.0', '9.5', '9.4', '9.3', '9.2']
+        netbsd-version: ['11.1', '11.0', '10.2', '10.1', '10.0', '9.5', '9.4', '9.3', '9.2']
         profile: [debug, release]
 
     steps:
@@ -307,7 +307,7 @@ jobs:
       - uses: cross-platform-actions/action@master
         with:
           operating_system: netbsd
-          version: ${{ matrix.version }}
+          version: ${{ matrix.netbsd-version }}
           shell: bash
           run: |
             set -e
@@ -322,19 +322,19 @@ jobs:
             run ./ppkg setup
             run ./ppkg update
             run ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-            run ./ppkg install netbsd-${{ matrix.version }}-amd64/uctags --static --profile=${{ matrix.profile }}
-            run ./ppkg bundle  netbsd-${{ matrix.version }}-amd64/uctags .tar.gz
-            run ./ppkg bundle  netbsd-${{ matrix.version }}-amd64/uctags .tar.xz
+            run ./ppkg install netbsd-${{ matrix.netbsd-version }}-amd64/uctags --static --profile=${{ matrix.profile }}
+            run ./ppkg bundle  netbsd-${{ matrix.netbsd-version }}-amd64/uctags .tar.gz
+            run ./ppkg bundle  netbsd-${{ matrix.netbsd-version }}-amd64/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---netbsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.gz
-          path: uctags-*-netbsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.gz
+          name: uctags---netbsd-${{ matrix.netbsd-version }}-amd64-${{ matrix.profile }}.tar.gz
+          path: uctags-*-netbsd-${{ matrix.netbsd-version }}-amd64.${{ matrix.profile }}.tar.gz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags---netbsd-${{ matrix.version }}-amd64-${{ matrix.profile }}.tar.xz
-          path: uctags-*-netbsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.xz
+          name: uctags---netbsd-${{ matrix.netbsd-version }}-amd64-${{ matrix.profile }}.tar.xz
+          path: uctags-*-netbsd-${{ matrix.netbsd-version }}-amd64.${{ matrix.profile }}.tar.xz
 
 
   cross:
@@ -384,8 +384,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target-version: ['10.15', '11.0', '12.0', '13.0', '14.0', '15.0', "26.0"]
-        target-arch: [x86_64, arm64]
+        macos-version: ['10.15', '11.0', '12.0', '13.0', '14.0', '15.0', "26.0"]
+        macos-arch: [x86_64, arm64]
         profile: [debug, release]
 
     steps:
@@ -395,13 +395,13 @@ jobs:
       - run: ./ppkg setup
       - run: ./ppkg update
       - run: ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-      - run: ./ppkg install macos-${{ matrix.target-version }}-${{ matrix.target-arch }}/uctags --profile=${{ matrix.profile }}
-      - run: ./ppkg bundle  macos-${{ matrix.target-version }}-${{ matrix.target-arch }}/uctags .tar.gz
-      - run: ./ppkg bundle  macos-${{ matrix.target-version }}-${{ matrix.target-arch }}/uctags .tar.xz
+      - run: ./ppkg install macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}/uctags --profile=${{ matrix.profile }}
+      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}/uctags .tar.gz
+      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags-macos-${{ matrix.target-version }}-${{ matrix.target-arch }}.${{ matrix.profile }}.tar
+          name: uctags-macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}.${{ matrix.profile }}.tar
           path: uctags-*.tar.*
 
 
