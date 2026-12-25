@@ -192,7 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        freebsd-version: ['15.1', '14.5', '14.4', '14.3', '14.2', '14.1', '14.0']
+        freebsd-version: ['15.2', '15.1', '14.5', '14.4', '14.3', '14.2', '14.1', '14.0']
         profile: [debug, release]
 
     steps:
