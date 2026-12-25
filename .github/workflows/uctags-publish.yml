@@ -375,7 +375,7 @@ jobs:
           path: uctags-*-freebsd-${{ matrix.version }}-amd64.${{ matrix.profile }}.tar.xz
 
 
-  macos:
+  macos-arm64:
     needs: check
     if: needs.check.outputs.if-has-new-commit == 'yes'
 
@@ -384,8 +384,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        macos-version: ['10.15', '11.0', '12.0', '13.0', '14.0', '15.0', "26.0"]
-        macos-arch: [x86_64, arm64]
+        macos-version: ["26.0", '15.0', '14.0', '13.0', '12.0', '11.0']
         profile: [debug, release]
 
     steps:
@@ -395,13 +394,42 @@ jobs:
       - run: ./ppkg setup
       - run: ./ppkg update
       - run: ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
-      - run: ./ppkg install macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}/uctags --profile=${{ matrix.profile }}
-      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}/uctags .tar.gz
-      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}/uctags .tar.xz
+      - run: ./ppkg install macos-${{ matrix.macos-version }}-arm64/uctags --profile=${{ matrix.profile }}
+      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-arm64/uctags .tar.gz
+      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-arm64/uctags .tar.xz
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uctags-macos-${{ matrix.macos-version }}-${{ matrix.macos-arch }}.${{ matrix.profile }}.tar
+          name: uctags-macos-${{ matrix.macos-version }}-arm64.${{ matrix.profile }}.tar
+          path: uctags-*.tar.*
+
+
+  macos-x86_64:
+    needs: check
+    if: needs.check.outputs.if-has-new-commit == 'yes'
+
+    runs-on: macos-26
+
+    strategy:
+      fail-fast: false
+      matrix:
+        macos-version: ["26.0", '15.0', '14.0', '13.0', '12.0', '11.0', '10.15']
+        profile: [debug, release]
+
+    steps:
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: chmod a+x ppkg
+
+      - run: ./ppkg setup
+      - run: ./ppkg update
+      - run: ./ppkg formula-set uctags git-sha ${{ needs.check.outputs.git-sha }}
+      - run: ./ppkg install macos-${{ matrix.macos-version }}-x86_64/uctags --profile=${{ matrix.profile }}
+      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-x86_64/uctags .tar.gz
+      - run: ./ppkg bundle  macos-${{ matrix.macos-version }}-x86_64/uctags .tar.xz
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: uctags-macos-${{ matrix.macos-version }}-x86_64.${{ matrix.profile }}.tar
           path: uctags-*.tar.*
 
 
@@ -717,7 +745,7 @@ jobs:
 
 
   publish:
-    needs: [check, manpages, dragonflybsd, midnightbsd, freebsd, openbsd, netbsd, cross, macos, android, linux, deb, rpm, pkg]
+    needs: [check, manpages, dragonflybsd, midnightbsd, freebsd, openbsd, netbsd, cross, macos-arm64, macos-x86_64, android, linux, deb, rpm, pkg]
     if: needs.check.outputs.if-has-new-commit == 'yes'
 
     runs-on: ubuntu-latest
